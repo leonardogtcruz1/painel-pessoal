@@ -121,7 +121,7 @@
     html, body { overflow-x: hidden; overscroll-behavior-x: none; }
     @supports (overflow: clip) { html, body { overflow-x: clip; } }
     /* Modo público: desfoca números e textos pessoais (hábitos e navegação continuam visíveis) */
-    html.private :is(#metric-list, #rv-metrics, #rv-wins, #rv-improves, #rv-refl, #mr-refl, #mr-stats, #mr-weekly-rollup, #evo-monthly-rollup, #journal-list,
+    html.private :is(#metric-list, #rv-metrics, #rv-wins, #rv-improves, #rv-refl, #mr-refl, #mr-stats, #mr-weekly-rollup, #evo-goals-hub-body, #evo-monthly-rollup, #journal-list,
       #win, #improve, #insight-list, #month-detail, #checkin textarea, #checkin input, #checkin-summary, #project-list .text-xs, #exp-stats, #exp-cats-chart, #exp-trend, #exp-list) {
       filter: blur(10px);
       user-select: none;
@@ -538,13 +538,25 @@
         </section>
 
         <!-- Metas da semana -->
-        <section class="card">
-          <div class="flex items-center justify-between">
+        <section id="goals-card" class="card">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-baseline gap-2">
               <h2 class="text-sm font-semibold">Metas da semana</h2>
               <span id="goal-count" class="text-xs tabular-nums text-zinc-500"></span>
             </div>
-            <span id="week-range" class="text-xs text-zinc-500"></span>
+            <div class="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-1 py-0.5 dark:bg-[#1F1F1F]">
+              <button id="goal-prev" type="button" class="btn-ghost h-6 w-6 p-0" aria-label="Semana anterior">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <span id="week-range" class="px-1 text-center text-xs font-medium text-zinc-600 dark:text-zinc-400"></span>
+              <button id="goal-next" type="button" class="btn-ghost h-6 w-6 p-0" aria-label="Próxima semana">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="goal-past-bar" class="mt-2 hidden items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-800 dark:text-amber-300">
+            <span>Visualizando semana passada</span>
+            <button id="goal-today" type="button" class="font-semibold underline decoration-dotted underline-offset-2">Semana atual</button>
           </div>
           <p id="week-focus" class="mt-2 hidden text-xs leading-relaxed text-zinc-500"></p>
           <div class="track mt-3"><div id="goal-bar" class="h-full rounded-full transition-[width] duration-500" style="width:0;background:var(--c-goal)"></div></div>
@@ -1014,8 +1026,11 @@
           </div>
 
           <div class="mt-6 border-t border-zinc-100 pt-5 dark:border-zinc-800">
-            <div class="flex items-baseline justify-between">
-              <p class="text-sm font-semibold">Metas do mês</p>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <p class="text-sm font-semibold">Metas do mês</p>
+                <span id="mgoal-period" class="hidden text-xs text-amber-700 dark:text-amber-300"></span>
+              </div>
               <span id="mgoal-count" class="text-xs tabular-nums text-zinc-500"></span>
             </div>
             <ul id="mgoal-list" class="mt-2 space-y-0.5"></ul>
@@ -1136,6 +1151,27 @@
 
       <!-- 1.5. Termômetro de Evolução vs Regressão -->
       <section id="evo-scorecard" class="card space-y-4"></section>
+
+      <!-- 1.6. Hub de Metas & Pendentes (Semanais + Mensais) -->
+      <section id="evo-goals-hub" class="card space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-zinc-800">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="flex h-2 w-2 rounded-full bg-amber-500"></span>
+              <p class="eyebrow">Central de Metas</p>
+              <span id="evo-hub-pending-badge" class="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"></span>
+            </div>
+            <h3 class="mt-1 text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Hub de Metas &amp; Pendentes</h3>
+            <p class="mt-0.5 text-xs text-zinc-500">Metas semanais e mensais não batidas no prazo vêm automaticamente para Pendentes. Resolva, traga para o período atual ou edite qualquer semana/mês.</p>
+          </div>
+          <div id="evo-hub-tabs" role="tablist" aria-label="Visualização do hub de metas" class="inline-flex rounded-xl bg-zinc-100 p-1 text-xs font-semibold dark:bg-[#1F1F1F]">
+            <button id="evo-hub-tab-pending" role="tab" type="button" class="rounded-lg px-2.5 py-1 transition">⏳ Pendentes</button>
+            <button id="evo-hub-tab-weeks" role="tab" type="button" class="rounded-lg px-2.5 py-1 transition">📅 Semanais</button>
+            <button id="evo-hub-tab-months" role="tab" type="button" class="rounded-lg px-2.5 py-1 transition">🗓️ Mensais</button>
+          </div>
+        </div>
+        <div id="evo-goals-hub-body" class="space-y-4"></div>
+      </section>
 
       <!-- 1.8. Culminação das Reflexões Semanais do Mês (exibido no modo Mensal) -->
       <section id="evo-monthly-rollup" class="card hidden space-y-4"></section>
@@ -2416,6 +2452,7 @@ function checkRow(title, on, onToggle, onRemove, tone, opts = {}) {
 
   if (opts.onEdit) {
     const ed = document.createElement('button');
+    ed.type = 'button';
     ed.className = ROW_BTN + (opts.editing ? ' !opacity-100 text-zinc-700 dark:text-zinc-200' : '');
     ed.setAttribute('aria-label', `Configurar “${title}”`);
     ed.title = 'Dias, quantidade e métrica';
@@ -2423,7 +2460,79 @@ function checkRow(title, on, onToggle, onRemove, tone, opts = {}) {
     ed.onclick = opts.onEdit;
     actions.append(ed);
   }
+  if (opts.onRename) {
+    const ren = document.createElement('button');
+    ren.type = 'button';
+    ren.className = ROW_BTN;
+    ren.setAttribute('aria-label', `Editar “${title}”`);
+    ren.title = 'Editar nome';
+    ren.innerHTML = ICON_EDIT;
+    ren.onclick = (e) => {
+      e.stopPropagation();
+      if (textCol.dataset.editing === '1') return;
+      textCol.dataset.editing = '1';
+      const savedNodes = [...textCol.childNodes];
+      actions.classList.add('hidden');
+
+      const form = document.createElement('form');
+      form.className = 'flex min-w-0 flex-1 items-center gap-1.5';
+      const inpId = `ren-${uid()}`;
+      const lbl = document.createElement('label');
+      lbl.className = 'sr-only';
+      lbl.htmlFor = inpId;
+      lbl.textContent = `Novo título para ${title}`;
+
+      const inp = document.createElement('input');
+      inp.id = inpId;
+      inp.type = 'text';
+      inp.maxLength = 80;
+      inp.autocomplete = 'off';
+      inp.className = 'field !py-1 !px-2 text-sm';
+      inp.value = title;
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'submit';
+      saveBtn.className = 'btn-primary !px-2 !py-1 text-xs shrink-0';
+      saveBtn.textContent = 'Salvar';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn-ghost !px-2 !py-1 text-xs shrink-0';
+      cancelBtn.textContent = 'Cancelar';
+
+      const cancel = () => {
+        delete textCol.dataset.editing;
+        textCol.replaceChildren(...savedNodes);
+        actions.classList.remove('hidden');
+      };
+
+      cancelBtn.onclick = cancel;
+      inp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (ev.isComposing || ev.keyCode === 229) return;
+          form.requestSubmit();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          cancel();
+        }
+      });
+      form.onsubmit = (ev) => {
+        ev.preventDefault();
+        const next = inp.value.trim();
+        if (!next || next === title) { cancel(); return; }
+        opts.onRename(next);
+      };
+
+      form.append(lbl, inp, saveBtn, cancelBtn);
+      textCol.replaceChildren(form);
+      inp.focus();
+      inp.select();
+    };
+    actions.append(ren);
+  }
   const rm = document.createElement('button');
+  rm.type = 'button';
   rm.className = ROW_BTN;
   rm.setAttribute('aria-label', `Remover “${title}”`);
   rm.innerHTML = ICON_X;
@@ -2951,7 +3060,7 @@ function carryGoals() {
   const pk = Object.keys(S.weeks).filter((k) => k < wk && (S.weeks[k].goals?.length || S.weeks[k].dropped?.length)).sort().pop();
   const cur = S.weeks[wk], dropped = cur?.dropped || [];
   const has = (id) => (cur?.goals || []).some((x) => x.id === id);
-  const pend = (S.weeks[pk]?.goals || []).filter((g) => !g.done && !has(g.id) && !dropped.includes(g.id));
+  const pend = (S.weeks[pk]?.goals || []).filter((g) => !g.done && !g.lateK && !g.dropK && !g.movedK && !has(g.id) && !dropped.includes(g.id));
   if (!pend.length) return;
   const w = week(wk), late = (g) => (g.late || 0) + Math.round(daysBetween(pk, wk) / 7);
   for (const g of pend) {
@@ -2988,25 +3097,58 @@ function renderWhy(ul, wk, empty) {
   }
 }
 
+let goalWeek = weekStart(new Date());
+function earliestGoalWeek() {
+  const keys = [weekKey(parseKey(S.startDate)), ...Object.keys(S.weeks || {})].filter(Boolean).sort();
+  return keys[0] || weekKey(new Date());
+}
+function earliestGoalMonth() {
+  const keys = [S.startDate.slice(0, 7), ...Object.keys(S.months || {})].filter(Boolean).sort();
+  return keys[0] || monthKey(new Date().getFullYear(), new Date().getMonth());
+}
+function goalStatusBadge(g) {
+  const parts = [];
+  if (g.rating) parts.push(`nota ${g.rating}/5`);
+  if (g.lateK) parts.push(`concluída depois (${fmtShort.format(parseKey(g.lateK)).replace('.', '')})`);
+  else if (g.dropK) parts.push('descartada');
+  else if (g.movedK) parts.push('movida para atual');
+  return parts.join(' · ');
+}
+
 function renderGoals() {
-  const now = new Date(), wk = weekKey(now), w = { goals: [], ...S.weeks[wk] };
+  const curWk = weekKey(new Date());
+  const wk = keyOf(goalWeek), isCurWeek = wk === curWk;
+  const w = { goals: [], ...S.weeks[wk] };
   const ul = $('#goal-list');
   ul.replaceChildren();
-  if (!w.goals.length) ul.append(emptyRow('Defina 2–4 metas maiores para esta semana.'));
+  if (!w.goals.length) ul.append(emptyRow(isCurWeek ? 'Defina 2–4 metas maiores para esta semana.' : 'Nenhuma meta registrada nesta semana.'));
   for (const g of w.goals) {
-    ul.append(checkRow(g.title, g.done, () => toggleGoal(g.id), () => removeGoal(g.id), 'goal',
-      g.late ? { tag: lateLabel(g) } : {}));
+    ul.append(checkRow(g.title, g.done, () => toggleGoal(g.id, wk), () => removeGoal(g.id, wk), 'goal', {
+      ...(g.late ? { tag: lateLabel(g) } : {}),
+      onRename: (newTitle) => editGoal(g.id, newTitle, wk),
+    }));
   }
   const done = w.goals.filter((g) => g.done).length;
   $('#goal-count').textContent = w.goals.length ? `${done}/${w.goals.length}` : '';
   $('#goal-bar').style.width = w.goals.length ? `${(done / w.goals.length) * 100}%` : '0';
-  const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
-  $('#week-range').textContent = `${fmt.format(weekStart(now))} – ${fmt.format(addDays(weekStart(now), 6))}`.replace(/\./g, '');
-  const prev = S.weeks[keyOf(addDays(weekStart(now), -7))];
+  $('#week-range').textContent = fmtRange(goalWeek);
+
+  const prevBtn = $('#goal-prev'), nextBtn = $('#goal-next'), pastBar = $('#goal-past-bar');
+  if (prevBtn) prevBtn.disabled = wk <= earliestGoalWeek();
+  if (nextBtn) nextBtn.disabled = keyOf(addDays(goalWeek, 7)) > todayKey();
+  if (pastBar) {
+    pastBar.classList.toggle('hidden', isCurWeek);
+    pastBar.classList.toggle('flex', !isCurWeek);
+  }
+  const gi = $('#goal-input');
+  if (gi) gi.placeholder = isCurWeek ? 'Meta para esta semana…' : `Adicionar meta em ${fmtRange(goalWeek)}…`;
+
+  const prevWs = addDays(goalWeek, -7), prev = S.weeks[keyOf(prevWs)];
   $('#copy-goals').classList.toggle('hidden', !!w.goals.length || !prev?.goals?.length);
-  // Justificativa única da semana de onde vieram as atrasadas
-  const from = lateFrom();
+  // Justificativa única: na semana atual vem das atrasadas; em semanas passadas mostra a da própria semana se houver metas em aberto/justificativa
+  const from = isCurWeek ? lateFrom() : ((w.goals.some((g) => !g.done) || weekWhy(wk).length > 0) ? wk : null);
   $('#goal-why-wrap').classList.toggle('hidden', !from);
+  $('#goal-why-form').dataset.wk = from || '';
   if (from) {
     $('#goal-why-week').textContent = `Semana de ${fmtRange(parseKey(from))}`;
     renderWhy($('#goal-why'), from, 'Nenhum tópico ainda. Escreva abaixo por que as metas não foram cumpridas.');
@@ -5637,7 +5779,7 @@ function renderMonth() {
   $('#month-title').textContent = title[0].toUpperCase() + title.slice(1);
   const cur = new Date();
   $('#month-next').disabled = view.y === cur.getFullYear() && view.m === cur.getMonth();
-  $('#month-prev').disabled = keyOf(new Date(view.y, view.m, 0)) < S.startDate;
+  $('#month-prev').disabled = monthKey(view.y, view.m) <= earliestGoalMonth();
 
   const vb = $('#month-voided-badge');
   if (vb) {
@@ -5672,14 +5814,37 @@ function renderMonth() {
 }
 
 function renderMonthGoals() {
+  const cur = new Date(), isCurM = view.y === cur.getFullYear() && view.m === cur.getMonth();
   const mk = monthKey(view.y, view.m), goals = S.months[mk]?.goals || [];
   const ul = $('#mgoal-list');
   ul.replaceChildren();
-  if (!goals.length) ul.append(emptyRow('1 a 3 metas grandes — o que faria este mês valer a pena?'));
+  if (!goals.length) ul.append(emptyRow(isCurM ? '1 a 3 metas grandes — o que faria este mês valer a pena?' : 'Nenhuma meta registrada neste mês.'));
   for (const g of goals) {
-    ul.append(checkRow(g.title, g.done, () => toggleMonthGoal(g.id), () => removeMonthGoal(g.id), 'month', { badge: g.rating ? `nota ${g.rating}/5` : '' }));
+    ul.append(checkRow(g.title, g.done, () => toggleMonthGoal(g.id, mk), () => removeMonthGoal(g.id, mk), 'month', {
+      badge: goalStatusBadge(g),
+      onRename: (newTitle) => editMonthGoal(g.id, newTitle, mk),
+    }));
   }
   $('#mgoal-count').textContent = goals.length ? `${goals.filter((g) => g.done).length}/${goals.length}` : '';
+  const mp = $('#mgoal-period');
+  if (mp) {
+    mp.replaceChildren();
+    mp.classList.toggle('hidden', isCurM);
+    if (!isCurM) {
+      const mLbl = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(view.y, view.m, 1));
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'underline decoration-dotted underline-offset-2 hover:text-amber-900 dark:hover:text-amber-200';
+      b.textContent = `Voltar para mês atual`;
+      b.onclick = () => { const n = new Date(); view = { y: n.getFullYear(), m: n.getMonth() }; renderMonth(); };
+      mp.append(document.createTextNode(`${mLbl} · `), b);
+    }
+  }
+  const mi = $('#mgoal-input');
+  if (mi) {
+    const mShort = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date(view.y, view.m, 1));
+    mi.placeholder = isCurM ? 'Uma meta grande para o mês…' : `Adicionar meta em ${mShort}…`;
+  }
 }
 
 /** Grade estilo GitHub: colunas = semanas, linhas = seg→dom, última linha = metas. */
@@ -5761,15 +5926,21 @@ function renderContrib(ms) {
       grid.append(cell);
     }
   }
-  // Linha das metas semanais
+  // Linha das metas semanais (clicável para abrir e editar a semana em Metas da semana)
   grid.append(label('Metas'));
   for (const w of ms.weeks) {
-    const s = document.createElement('span');
-    s.className = 'text-center text-xs font-medium tabular-nums ' +
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rounded-md py-0.5 text-center text-xs font-medium tabular-nums transition hover:bg-zinc-100 dark:hover:bg-zinc-800 ' +
       (w.total && w.done === w.total ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-500');
-    s.textContent = w.total ? `${w.done}/${w.total}` : '–';
-    s.title = `Semana de ${fmtShort.format(w.start)}: ${w.total ? `${w.done} de ${w.total} metas` : 'sem metas'}`;
-    grid.append(s);
+    b.textContent = w.total ? `${w.done}/${w.total}` : '–';
+    b.title = `Semana de ${fmtShort.format(w.start)}: ${w.total ? `${w.done} de ${w.total} metas` : 'sem metas'} · clique para ver/editar`;
+    b.onclick = () => {
+      goalWeek = w.start;
+      renderGoals();
+      $('#goals-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    grid.append(b);
   }
   wrap.append(grid);
   const caption = $('#contrib-caption');
@@ -6949,29 +7120,35 @@ function renderMonthDetail() {
   studyPanel.append(topWrap);
   row3.append(studyPanel);
 
-  // 5B. Metas (do mês + semanais)
+  // 5B. Metas (do mês + semanais) — visualização e edição completas
   const mg = S.months[mk]?.goals || [];
-  const goalsPanel = panel('Metas do mês & semanais', 'Objetivos mensais e entregas de cada semana');
+  const goalsPanel = panel('Metas do mês & semanais', 'Visualize, marque, edite ou adicione metas de meses e semanas');
   const mgWrap = el('div', 'mt-3 space-y-2');
   const mgHead = el('div', 'flex items-center justify-between');
   mgHead.append(el('p', 'eyebrow', 'Metas do mês'));
   if (mg.length) mgHead.append(el('span', 'font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-400', `${ms.mDone}/${ms.mTotal} (${fmtPct(ms.mDone / ms.mTotal)})`));
   mgWrap.append(mgHead);
-  if (!mg.length) {
-    mgWrap.append(el('p', 'text-xs text-zinc-500', 'Sem metas do mês.'));
-  } else {
-    const mList = el('ul', 'space-y-1.5');
-    for (const g of mg) {
-      const li = el('li', 'flex items-center justify-between gap-2 rounded-lg border border-zinc-200/60 bg-white/60 px-3 py-2 text-xs dark:border-zinc-800/70 dark:bg-zinc-900/40');
-      const left = el('div', 'flex min-w-0 items-center gap-2');
-      left.append(el('span', g.done ? 'flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-600 dark:text-emerald-400' : 'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-xs text-zinc-400 dark:border-zinc-700', g.done ? '✓' : ''));
-      left.append(el('span', 'break-words ' + (g.done ? 'font-medium text-zinc-900 dark:text-zinc-100' : 'text-zinc-600 dark:text-zinc-400'), g.title));
-      li.append(left);
-      if (g.rating) li.append(el('span', 'shrink-0 rounded-md bg-zinc-200/70 px-1.5 py-0.5 font-mono text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300', `nota ${g.rating}/5`));
-      mList.append(li);
-    }
-    mgWrap.append(mList);
+  const mList = el('ul', 'space-y-0.5');
+  if (!mg.length) mList.append(emptyRow('Nenhuma meta do mês registrada.'));
+  for (const g of mg) {
+    mList.append(checkRow(g.title, g.done, () => toggleMonthGoal(g.id, mk), () => removeMonthGoal(g.id, mk), 'month', {
+      badge: goalStatusBadge(g),
+      onRename: (newTitle) => editMonthGoal(g.id, newTitle, mk),
+    }));
   }
+  mgWrap.append(mList);
+
+  const mgForm = el('form', 'mt-2 flex gap-2');
+  const mgInp = document.createElement('input');
+  mgInp.type = 'text'; mgInp.maxLength = 80; mgInp.autocomplete = 'off';
+  mgInp.className = 'field text-xs py-1.5';
+  mgInp.placeholder = 'Adicionar meta neste mês…';
+  mgInp.setAttribute('aria-label', 'Adicionar meta neste mês');
+  const mgBtn = el('button', 'btn-ghost shrink-0 border border-zinc-200 dark:border-zinc-800 text-xs py-1.5 px-3', 'Adicionar');
+  mgBtn.type = 'submit';
+  mgForm.onsubmit = (e) => { e.preventDefault(); addMonthGoal(mgInp.value, mk); mgInp.value = ''; };
+  mgForm.append(mgInp, mgBtn);
+  mgWrap.append(mgForm);
   goalsPanel.append(mgWrap);
 
   const wgWrap = el('div', 'mt-4 space-y-2.5 border-t border-zinc-200/60 pt-3 dark:border-zinc-800/70');
@@ -6979,29 +7156,44 @@ function renderMonthDetail() {
   wgHead.append(el('p', 'eyebrow', 'Metas semanais'));
   if (ms.goalsTotal) wgHead.append(el('span', 'font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-400', `${ms.goalsDone}/${ms.goalsTotal} (${fmtPct(ms.goalsDone / ms.goalsTotal)})`));
   wgWrap.append(wgHead);
-  let hasWeekGoals = false;
+  let hasWeekCards = false;
   const wCards = el('div', 'space-y-2');
+  const minWk = earliestGoalWeek();
   for (let w = weekStart(parseKey(first)); keyOf(w) <= last; w = addDays(w, 7)) {
     const wk = keyOf(w), g = S.weeks[wk]?.goals || [], why = weekWhy(wk);
-    if (!g.length && !why.length) continue;
-    hasWeekGoals = true;
+    if (wk > tk) continue;
+    if (wk < minWk && !g.length && !why.length) continue;
+    hasWeekCards = true;
     const doneN = g.filter((x) => x.done).length;
     const wc = el('div', 'rounded-lg border border-zinc-200/60 bg-white/60 p-3 dark:border-zinc-800/70 dark:bg-zinc-900/40');
     const wTop = el('div', 'flex items-center justify-between gap-2 text-xs');
     wTop.append(
-      el('span', 'font-semibold text-zinc-800 dark:text-zinc-200', `Semana de ${fmtShort.format(w).replace('.', '')}`),
-      el('span', 'font-mono text-xs font-semibold text-zinc-500', `${doneN}/${g.length}`)
+      el('span', 'font-semibold text-zinc-800 dark:text-zinc-200', `Semana de ${fmtRange(w)}`),
+      el('span', 'font-mono text-xs font-semibold text-zinc-500', g.length ? `${doneN}/${g.length}` : 'sem metas')
     );
     wc.append(wTop);
-    const ul = el('ul', 'mt-2 space-y-1 text-xs');
+    const ul = el('ul', 'mt-2 space-y-0.5');
+    if (!g.length) ul.append(el('li', 'py-1 text-xs text-zinc-500', 'Nenhuma meta nesta semana.'));
     for (const x of g) {
-      const li = el('li', 'flex flex-wrap items-center gap-1.5');
-      li.append(el('span', x.done ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'text-zinc-400', x.done ? '✓' : '○'));
-      li.append(el('span', 'break-words ' + (x.done ? 'text-zinc-800 dark:text-zinc-200' : 'text-zinc-500'), x.title));
-      if (x.late) li.append(el('span', 'rounded bg-amber-500/15 px-1.5 py-px text-xs font-medium text-amber-700 dark:text-amber-400', lateLabel(x).toLowerCase()));
-      ul.append(li);
+      ul.append(checkRow(x.title, x.done, () => toggleGoal(x.id, wk), () => removeGoal(x.id, wk), 'goal', {
+        ...(x.late ? { tag: lateLabel(x) } : {}),
+        badge: goalStatusBadge(x),
+        onRename: (newTitle) => editGoal(x.id, newTitle, wk),
+      }));
     }
     wc.append(ul);
+    const wgForm = el('form', 'mt-2 flex gap-2');
+    const wgInp = document.createElement('input');
+    wgInp.type = 'text'; wgInp.maxLength = 80; wgInp.autocomplete = 'off';
+    wgInp.className = 'field text-xs py-1';
+    wgInp.placeholder = 'Adicionar meta nesta semana…';
+    wgInp.setAttribute('aria-label', `Adicionar meta na semana de ${fmtRange(w)}`);
+    const wgBtn = el('button', 'btn-ghost shrink-0 border border-zinc-200 dark:border-zinc-800 text-xs py-1 px-2.5', '+');
+    wgBtn.type = 'submit';
+    wgBtn.title = 'Adicionar meta';
+    wgForm.onsubmit = (e) => { e.preventDefault(); addGoal(wgInp.value, wk); wgInp.value = ''; };
+    wgForm.append(wgInp, wgBtn);
+    wc.append(wgForm);
     if (why.length) {
       const whyBox = el('div', 'mt-2 rounded-md bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-800 dark:text-amber-300');
       whyBox.append(el('p', 'font-semibold', 'Justificativa:'));
@@ -7010,7 +7202,7 @@ function renderMonthDetail() {
     }
     wCards.append(wc);
   }
-  if (!hasWeekGoals) wgWrap.append(el('p', 'text-xs text-zinc-500', 'Sem metas semanais neste mês.'));
+  if (!hasWeekCards) wgWrap.append(el('p', 'text-xs text-zinc-500', 'Sem semanas registradas neste mês.'));
   else wgWrap.append(wCards);
   goalsPanel.append(wgWrap);
   row3.append(goalsPanel);
@@ -9255,6 +9447,540 @@ function renderMonthlyWeeklyRollup(rec, rollup, mName, hints, onMutate) {
   }
 }
 
+let evoHubTab = 'pending'; // 'pending' | 'weeks' | 'months'
+let evoHubPendingFilter = 'all'; // 'all' | 'week' | 'month'
+let evoHubShowResolved = false;
+let evoHubShowAllWeeks = false;
+let evoHubShowAllMonths = false;
+let evoHubWeekFilter = 'all'; // 'all' | 'pending' | 'done'
+
+/**
+ * Coleta todas as metas semanais (deduplicando cadeias de atraso por `g.id`) e mensais
+ * para alimentar o sistema de Pendentes do Hub de Metas.
+ */
+function collectAllGoalRecords() {
+  const now = new Date();
+  const tk = todayKey();
+  const curWk = weekKey(now);
+  const curMk = monthKey(now.getFullYear(), now.getMonth());
+
+  const weekChains = new Map();
+  for (const wk of Object.keys(S.weeks || {}).sort()) {
+    const goals = S.weeks[wk]?.goals || [];
+    for (const g of goals) {
+      if (!g || !g.id) continue;
+      if (!weekChains.has(g.id)) {
+        const endDateKey = keyOf(addDays(parseKey(wk), 6));
+        weekChains.set(g.id, {
+          kind: 'week',
+          id: g.id,
+          originWk: wk,
+          periodKey: wk,
+          periodLabel: fmtRange(parseKey(wk)),
+          endDateKey,
+          title: g.title,
+          doneOnTime: !!g.done,
+          doneLaterWk: null,
+          lateK: g.lateK || null,
+          dropK: g.dropK || null,
+          movedK: g.movedK || null,
+          movedTo: g.movedTo || null,
+          goal: g,
+        });
+      } else {
+        const c = weekChains.get(g.id);
+        c.title = g.title || c.title;
+        if (g.done && !c.doneOnTime && !c.doneLaterWk) c.doneLaterWk = wk;
+        if (g.lateK && !c.lateK) c.lateK = g.lateK;
+        if (g.dropK && !c.dropK) c.dropK = g.dropK;
+        if (g.movedK && !c.movedK) { c.movedK = g.movedK; c.movedTo = g.movedTo || null; }
+      }
+    }
+  }
+
+  const closed = [];
+  for (const c of weekChains.values()) {
+    if (c.originWk >= curWk) continue;
+    const wentPending = !c.doneOnTime;
+    let resolvedDateKey = c.lateK;
+    if (!resolvedDateKey && c.doneLaterWk) {
+      const sun = keyOf(addDays(parseKey(c.doneLaterWk), 6));
+      resolvedDateKey = sun > tk ? tk : sun;
+    }
+    const resolvedLate = wentPending && !!resolvedDateKey;
+    const dropped = wentPending && !resolvedLate && !!c.dropK;
+    const moved = wentPending && !resolvedLate && !dropped && !!c.movedK;
+    const isPending = wentPending && !resolvedLate && !dropped && !moved;
+    const resK = resolvedLate ? resolvedDateKey : dropped ? c.dropK : moved ? c.movedK : null;
+    closed.push({
+      ...c,
+      wentPending,
+      resolvedLate,
+      dropped,
+      moved,
+      isPending,
+      resolvedDateKey,
+      resK,
+      ageDays: Math.max(1, daysBetween(c.endDateKey, tk)),
+    });
+  }
+
+  for (const mk of Object.keys(S.months || {}).sort()) {
+    if (mk >= curMk) continue;
+    const [y, m] = mk.split('-').map(Number);
+    const endDateKey = keyOf(new Date(y, m, 0));
+    const mName = cap(new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1)).replace('.', ''));
+    for (const g of (S.months[mk]?.goals || [])) {
+      if (!g || !g.id) continue;
+      const wentPending = !g.done;
+      const resolvedLate = wentPending && !!g.lateK;
+      const dropped = wentPending && !resolvedLate && !!g.dropK;
+      const moved = wentPending && !resolvedLate && !dropped && !!g.movedK;
+      const isPending = wentPending && !resolvedLate && !dropped && !moved;
+      const resK = resolvedLate ? g.lateK : dropped ? g.dropK : moved ? g.movedK : null;
+      closed.push({
+        kind: 'month',
+        id: g.id,
+        periodKey: mk,
+        periodLabel: mName,
+        endDateKey,
+        title: g.title,
+        doneOnTime: !!g.done,
+        doneLaterWk: null,
+        lateK: g.lateK || null,
+        dropK: g.dropK || null,
+        movedK: g.movedK || null,
+        movedTo: g.movedTo || null,
+        goal: g,
+        wentPending,
+        resolvedLate,
+        dropped,
+        moved,
+        isPending,
+        resolvedDateKey: g.lateK || null,
+        resK,
+        ageDays: Math.max(1, daysBetween(endDateKey, tk)),
+      });
+    }
+  }
+
+  const pending = closed
+    .filter((x) => x.isPending)
+    .sort((a, b) => (a.endDateKey < b.endDateKey ? -1 : a.endDateKey > b.endDateKey ? 1 : 0));
+
+  const resolvedRecent = closed
+    .filter((x) => x.resK && daysBetween(x.resK, tk) <= 30)
+    .sort((a, b) => (a.resK < b.resK ? 1 : a.resK > b.resK ? -1 : 0));
+
+  const sent = closed.filter((x) => x.wentPending);
+  const late = sent.filter((x) => x.resolvedLate);
+  const delays = late.map((x) => Math.max(0, daysBetween(x.endDateKey, x.resolvedDateKey)));
+
+  return {
+    closed,
+    pending,
+    resolvedRecent,
+    stats: {
+      total: closed.length,
+      sent: sent.length,
+      late: late.length,
+      sentPct: closed.length ? sent.length / closed.length : null,
+      latePct: sent.length ? late.length / sent.length : null,
+      avgDelay: delays.length ? avg(delays) : null,
+      weekPendingCount: pending.filter((x) => x.kind === 'week').length,
+      monthPendingCount: pending.filter((x) => x.kind === 'month').length,
+    },
+  };
+}
+
+function renderEvolutionGoalsHub() {
+  const host = $('#evo-goals-hub-body');
+  if (!host) return;
+
+  const { pending, resolvedRecent, stats } = collectAllGoalRecords();
+  const badge = $('#evo-hub-pending-badge');
+  if (badge) {
+    if (pending.length) {
+      badge.className = 'rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400';
+      badge.textContent = `${pending.length} ${pending.length === 1 ? 'pendente' : 'pendentes'}`;
+    } else {
+      badge.className = 'rounded-full bg-ok-600/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-ok-700 dark:bg-ok-400/15 dark:text-ok-400';
+      badge.textContent = '0 pendentes ✓';
+    }
+  }
+
+  const activeCls = 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100';
+  const idleCls = 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100';
+  const tabMap = [
+    ['pending', '#evo-hub-tab-pending', `⏳ Pendentes (${pending.length})`],
+    ['weeks', '#evo-hub-tab-weeks', '📅 Semanais'],
+    ['months', '#evo-hub-tab-months', '🗓️ Mensais'],
+  ];
+  for (const [id, sel, label] of tabMap) {
+    const b = $(sel);
+    if (!b) continue;
+    const on = evoHubTab === id;
+    b.textContent = label;
+    b.setAttribute('aria-selected', String(on));
+    b.className = `rounded-lg px-2.5 py-1 transition ${on ? activeCls : idleCls}`;
+    b.onclick = () => { evoHubTab = id; renderEvolutionGoalsHub(); };
+  }
+
+  host.replaceChildren();
+
+  if (evoHubTab === 'pending') {
+    const statBox = (label, value, hint) => {
+      const d = document.createElement('div');
+      d.className = 'rounded-xl bg-zinc-50 px-3 py-2.5 dark:bg-zinc-800/40';
+      const l = document.createElement('p'); l.className = 'text-xs text-zinc-500'; l.textContent = label;
+      const v = document.createElement('p'); v.className = 'mt-0.5 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100'; v.textContent = value;
+      const h = document.createElement('p'); h.className = 'text-xs text-zinc-500'; h.textContent = hint;
+      d.append(l, v, h);
+      return d;
+    };
+    const dias = (v) => (v < 1 ? 'menos de 1 dia' : `${fmtNum(+v.toFixed(1))} ${v >= 1 && v < 2 ? 'dia' : 'dias'}`);
+    const statsGrid = document.createElement('div');
+    statsGrid.className = 'grid grid-cols-1 gap-2 sm:grid-cols-3';
+    statsGrid.append(
+      statBox('Vieram pra cá', stats.sentPct == null ? '—' : fmtPct(stats.sentPct), stats.total ? `${stats.sent} de ${stats.total} metas encerradas` : 'nenhuma meta encerrada ainda'),
+      statBox('Concluídas depois', stats.latePct == null ? '—' : fmtPct(stats.latePct), stats.sent ? `${stats.late} de ${stats.sent}` : 'nada ficou pra trás'),
+      statBox('Tempo médio', stats.avgDelay == null ? '—' : dias(stats.avgDelay), 'até concluir')
+    );
+    host.append(statsGrid);
+
+    const filterRow = document.createElement('div');
+    filterRow.className = 'flex flex-wrap items-center justify-between gap-2';
+    const fBar = document.createElement('div');
+    fBar.className = 'inline-flex rounded-lg bg-zinc-100 p-0.5 text-xs font-medium dark:bg-zinc-800';
+    for (const [fk, fl] of [['all', `Todas (${pending.length})`], ['week', `Semanais (${stats.weekPendingCount})`], ['month', `Mensais (${stats.monthPendingCount})`]]) {
+      const fb = document.createElement('button');
+      fb.type = 'button';
+      fb.className = 'rounded-md px-2.5 py-1 transition ' + (evoHubPendingFilter === fk ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200');
+      fb.textContent = fl;
+      fb.setAttribute('aria-pressed', String(evoHubPendingFilter === fk));
+      fb.onclick = () => { evoHubPendingFilter = fk; renderEvolutionGoalsHub(); };
+      fBar.append(fb);
+    }
+    const fHint = document.createElement('p');
+    fHint.className = 'text-[11px] text-zinc-500';
+    fHint.textContent = '✓ conclui depois · ↳ Atual traz para este período · × descarta';
+    filterRow.append(fBar, fHint);
+    host.append(filterRow);
+
+    const shown = pending.filter((p) => evoHubPendingFilter === 'all' || p.kind === evoHubPendingFilter);
+    const ul = document.createElement('ul');
+    ul.className = 'space-y-0.5';
+    if (!shown.length) {
+      ul.append(emptyRow(pending.length
+        ? 'Nenhuma meta pendente neste filtro.'
+        : 'Nenhuma meta pendente 🎉 Todas as metas encerradas estão em dia.'));
+    }
+    for (const p of shown) {
+      const row = checkRow(
+        p.title,
+        false,
+        () => completePendingGoal(p.kind, p.periodKey, p.id),
+        () => dropPendingGoal(p.kind, p.periodKey, p.id),
+        p.kind === 'week' ? 'goal' : 'month',
+        {
+          tag: p.kind === 'week' ? 'Semanal' : 'Mensal',
+          badge: `de ${p.periodLabel} · há ${p.ageDays} ${p.ageDays === 1 ? 'dia' : 'dias'}`,
+          onRename: (newTitle) => (p.kind === 'week' ? editGoal(p.id, newTitle, p.periodKey) : editMonthGoal(p.id, newTitle, p.periodKey)),
+        }
+      );
+      const actions = row.lastElementChild;
+      if (actions) {
+        const rmBtn = actions.lastElementChild;
+        if (rmBtn) {
+          rmBtn.title = 'Descartar pendente (reversível)';
+          rmBtn.setAttribute('aria-label', `Descartar pendente “${p.title}”`);
+        }
+        const moveBtn = document.createElement('button');
+        moveBtn.type = 'button';
+        moveBtn.className = 'btn-ghost !px-2 !py-1 text-[11px] shrink-0 text-emerald-600 dark:text-emerald-400';
+        moveBtn.textContent = '↳ Atual';
+        moveBtn.title = p.kind === 'week' ? 'Trazer esta meta para a semana atual' : 'Trazer esta meta para o mês atual';
+        moveBtn.onclick = (e) => { e.stopPropagation(); movePendingGoalToCurrent(p.kind, p.periodKey, p.id); };
+        actions.prepend(moveBtn);
+      }
+      ul.append(row);
+    }
+
+    if (resolvedRecent.length) {
+      const toggleLi = document.createElement('li');
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'btn-ghost -mx-2.5 mt-1 text-xs';
+      toggleBtn.textContent = `${evoHubShowResolved ? '▾' : '▸'} ${resolvedRecent.length} ${resolvedRecent.length === 1 ? 'resolvida' : 'resolvidas'} nos últimos 30 dias`;
+      toggleBtn.onclick = () => { evoHubShowResolved = !evoHubShowResolved; renderEvolutionGoalsHub(); };
+      toggleLi.append(toggleBtn);
+      ul.append(toggleLi);
+
+      if (evoHubShowResolved) {
+        for (const r of resolvedRecent) {
+          const when = fmtShort.format(parseKey(r.resK)).replace('.', '');
+          let badgeTxt = '';
+          let onToggle = null;
+          if (r.resolvedLate) {
+            const delay = Math.max(0, daysBetween(r.endDateKey, r.resolvedDateKey));
+            badgeTxt = `concluída em ${when} · ${delay} d depois · clique para desfazer`;
+            onToggle = () => completePendingGoal(r.kind, r.periodKey, r.id, r.doneLaterWk);
+          } else if (r.moved) {
+            badgeTxt = `movida para atual em ${when} · clique para desfazer`;
+            onToggle = () => movePendingGoalToCurrent(r.kind, r.periodKey, r.id);
+          } else {
+            badgeTxt = `descartada em ${when} · clique para voltar`;
+            onToggle = () => dropPendingGoal(r.kind, r.periodKey, r.id);
+          }
+          ul.append(checkRow(
+            r.title,
+            r.resolvedLate || r.moved,
+            onToggle,
+            () => (r.kind === 'week' ? removeGoal(r.id, r.periodKey) : removeMonthGoal(r.id, r.periodKey)),
+            r.kind === 'week' ? 'goal' : 'month',
+            {
+              tag: r.kind === 'week' ? 'Semanal' : 'Mensal',
+              badge: badgeTxt,
+            }
+          ));
+        }
+      }
+    }
+    host.append(ul);
+  } else if (evoHubTab === 'weeks') {
+    const now = new Date(), curWk = weekKey(now), minWk = earliestGoalWeek();
+    const topBar = document.createElement('div');
+    topBar.className = 'flex flex-wrap items-center justify-between gap-2';
+
+    const addForm = document.createElement('form');
+    addForm.className = 'flex flex-1 min-w-[220px] gap-2';
+    const addInp = document.createElement('input');
+    addInp.type = 'text'; addInp.maxLength = 80; addInp.autocomplete = 'off';
+    addInp.className = 'field text-xs py-1.5';
+    addInp.placeholder = 'Adicionar meta para a semana atual…';
+    addInp.setAttribute('aria-label', 'Adicionar meta para a semana atual');
+    const addBtn = document.createElement('button');
+    addBtn.type = 'submit';
+    addBtn.className = 'btn-primary shrink-0 text-xs py-1.5 px-3';
+    addBtn.textContent = '+ Semana atual';
+    addForm.onsubmit = (e) => { e.preventDefault(); addGoal(addInp.value, curWk); addInp.value = ''; };
+    addForm.append(addInp, addBtn);
+
+    const wfBar = document.createElement('div');
+    wfBar.className = 'inline-flex rounded-lg bg-zinc-100 p-0.5 text-xs font-medium dark:bg-zinc-800';
+    for (const [fk, fl] of [['all', 'Todas'], ['pending', 'Com pendências'], ['done', '100% batidas']]) {
+      const fb = document.createElement('button');
+      fb.type = 'button';
+      fb.className = 'rounded-md px-2.5 py-1 transition ' + (evoHubWeekFilter === fk ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200');
+      fb.textContent = fl;
+      fb.setAttribute('aria-pressed', String(evoHubWeekFilter === fk));
+      fb.onclick = () => { evoHubWeekFilter = fk; renderEvolutionGoalsHub(); };
+      wfBar.append(fb);
+    }
+    topBar.append(addForm, wfBar);
+    host.append(topBar);
+
+    const weekEntries = [];
+    for (let w = weekStart(now); keyOf(w) >= minWk; w = addDays(w, -7)) {
+      const wk = keyOf(w);
+      const goals = S.weeks[wk]?.goals || [];
+      const doneN = goals.filter((g) => g.done).length;
+      const pendN = wk < curWk ? goals.filter((g) => !g.done && !g.lateK && !g.dropK && !g.movedK).length : 0;
+      if (evoHubWeekFilter === 'pending' && pendN === 0) continue;
+      if (evoHubWeekFilter === 'done' && (goals.length === 0 || doneN < goals.length)) continue;
+      weekEntries.push({ ws: w, wk, goals, doneN, pendN, isCur: wk === curWk });
+    }
+
+    const shownWeeks = evoHubShowAllWeeks ? weekEntries : weekEntries.slice(0, 6);
+    if (!shownWeeks.length) {
+      host.append(emptyRow('Nenhuma semana encontrada com este filtro.'));
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'grid gap-3 md:grid-cols-2';
+      for (const item of shownWeeks) {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-900/40';
+        const head = document.createElement('div');
+        head.className = 'flex flex-wrap items-center justify-between gap-2';
+        const hLeft = document.createElement('div');
+        hLeft.className = 'flex flex-wrap items-center gap-1.5';
+        const ttl = document.createElement('span');
+        ttl.className = 'text-xs font-bold text-zinc-900 dark:text-zinc-100';
+        ttl.textContent = `Semana de ${fmtRange(item.ws)}`;
+        hLeft.append(ttl);
+        if (item.isCur) {
+          const cb = document.createElement('span');
+          cb.className = 'rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400';
+          cb.textContent = 'Atual';
+          hLeft.append(cb);
+        }
+        if (item.pendN > 0) {
+          const pb = document.createElement('span');
+          pb.className = 'rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400';
+          pb.textContent = `${item.pendN} pendente${item.pendN === 1 ? '' : 's'}`;
+          hLeft.append(pb);
+        }
+        const hRight = document.createElement('div');
+        hRight.className = 'flex items-center gap-2';
+        const cnt = document.createElement('span');
+        cnt.className = 'font-mono text-xs font-semibold text-zinc-500';
+        cnt.textContent = item.goals.length ? `${item.doneN}/${item.goals.length}` : 'sem metas';
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'btn-ghost !px-1.5 !py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
+        openBtn.textContent = 'Reflexão →';
+        openBtn.onclick = () => { evoMode = 'semana'; evoWeek = item.ws; renderEvolutionTab(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        hRight.append(cnt, openBtn);
+        head.append(hLeft, hRight);
+        card.append(head);
+
+        const ul = document.createElement('ul');
+        ul.className = 'space-y-0.5';
+        if (!item.goals.length) ul.append(emptyRow('Sem metas registradas nesta semana.'));
+        for (const g of item.goals) {
+          ul.append(checkRow(g.title, g.done, () => toggleGoal(g.id, item.wk), () => removeGoal(g.id, item.wk), 'goal', {
+            ...(g.late ? { tag: lateLabel(g) } : {}),
+            badge: goalStatusBadge(g),
+            onRename: (newTitle) => editGoal(g.id, newTitle, item.wk),
+          }));
+        }
+        card.append(ul);
+
+        const f = document.createElement('form');
+        f.className = 'flex gap-1.5 pt-1';
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.maxLength = 80; inp.autocomplete = 'off';
+        inp.className = 'field text-xs py-1';
+        inp.placeholder = 'Adicionar meta nesta semana…';
+        inp.setAttribute('aria-label', `Adicionar meta na semana de ${fmtRange(item.ws)}`);
+        const b = document.createElement('button');
+        b.type = 'submit';
+        b.className = 'btn-ghost shrink-0 border border-zinc-200 dark:border-zinc-800 text-xs py-1 px-2.5';
+        b.textContent = '+';
+        f.onsubmit = (e) => { e.preventDefault(); addGoal(inp.value, item.wk); inp.value = ''; };
+        f.append(inp, b);
+        card.append(f);
+        grid.append(card);
+      }
+      host.append(grid);
+    }
+
+    if (weekEntries.length > 6) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn-ghost text-xs';
+      moreBtn.textContent = evoHubShowAllWeeks ? 'Mostrar menos' : `Ver todas as ${weekEntries.length} semanas`;
+      moreBtn.onclick = () => { evoHubShowAllWeeks = !evoHubShowAllWeeks; renderEvolutionGoalsHub(); };
+      host.append(moreBtn);
+    }
+  } else {
+    const now = new Date(), curMk = monthKey(now.getFullYear(), now.getMonth()), minMk = earliestGoalMonth();
+    const addForm = document.createElement('form');
+    addForm.className = 'flex gap-2';
+    const addInp = document.createElement('input');
+    addInp.type = 'text'; addInp.maxLength = 80; addInp.autocomplete = 'off';
+    addInp.className = 'field text-xs py-1.5';
+    addInp.placeholder = 'Adicionar meta grande para o mês atual…';
+    addInp.setAttribute('aria-label', 'Adicionar meta para o mês atual');
+    const addBtn = document.createElement('button');
+    addBtn.type = 'submit';
+    addBtn.className = 'btn-primary shrink-0 text-xs py-1.5 px-3';
+    addBtn.textContent = '+ Mês atual';
+    addForm.onsubmit = (e) => { e.preventDefault(); addMonthGoal(addInp.value, curMk); addInp.value = ''; };
+    addForm.append(addInp, addBtn);
+    host.append(addForm);
+
+    const monthEntries = [];
+    for (let y = now.getFullYear(), m = now.getMonth(); monthKey(y, m) >= minMk;) {
+      const mk = monthKey(y, m);
+      const goals = S.months[mk]?.goals || [];
+      const doneN = goals.filter((g) => g.done).length;
+      const pendN = mk < curMk ? goals.filter((g) => !g.done && !g.lateK && !g.dropK && !g.movedK).length : 0;
+      const label = cap(new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(y, m, 1)));
+      monthEntries.push({ y, m, mk, label, goals, doneN, pendN, isCur: mk === curMk });
+      m--; if (m < 0) { m = 11; y--; }
+    }
+
+    const shownMonths = evoHubShowAllMonths ? monthEntries : monthEntries.slice(0, 6);
+    const grid = document.createElement('div');
+    grid.className = 'grid gap-3 md:grid-cols-2';
+    for (const item of shownMonths) {
+      const card = document.createElement('div');
+      card.className = 'rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-900/40';
+      const head = document.createElement('div');
+      head.className = 'flex flex-wrap items-center justify-between gap-2';
+      const hLeft = document.createElement('div');
+      hLeft.className = 'flex flex-wrap items-center gap-1.5';
+      const ttl = document.createElement('span');
+      ttl.className = 'text-xs font-bold text-zinc-900 dark:text-zinc-100';
+      ttl.textContent = item.label;
+      hLeft.append(ttl);
+      if (item.isCur) {
+        const cb = document.createElement('span');
+        cb.className = 'rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400';
+        cb.textContent = 'Atual';
+        hLeft.append(cb);
+      }
+      if (item.pendN > 0) {
+        const pb = document.createElement('span');
+        pb.className = 'rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400';
+        pb.textContent = `${item.pendN} pendente${item.pendN === 1 ? '' : 's'}`;
+        hLeft.append(pb);
+      }
+      const hRight = document.createElement('div');
+      hRight.className = 'flex items-center gap-2';
+      const cnt = document.createElement('span');
+      cnt.className = 'font-mono text-xs font-semibold text-zinc-500';
+      cnt.textContent = item.goals.length ? `${item.doneN}/${item.goals.length}` : 'sem metas';
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'btn-ghost !px-1.5 !py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
+      openBtn.textContent = 'Reflexão →';
+      openBtn.onclick = () => { evoMode = 'mes'; evoMonth = { y: item.y, m: item.m }; renderEvolutionTab(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      hRight.append(cnt, openBtn);
+      head.append(hLeft, hRight);
+      card.append(head);
+
+      const ul = document.createElement('ul');
+      ul.className = 'space-y-0.5';
+      if (!item.goals.length) ul.append(emptyRow('Sem metas registradas neste mês.'));
+      for (const g of item.goals) {
+        ul.append(checkRow(g.title, g.done, () => toggleMonthGoal(g.id, item.mk), () => removeMonthGoal(g.id, item.mk), 'month', {
+          badge: goalStatusBadge(g),
+          onRename: (newTitle) => editMonthGoal(g.id, newTitle, item.mk),
+        }));
+      }
+      card.append(ul);
+
+      const f = document.createElement('form');
+      f.className = 'flex gap-1.5 pt-1';
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = 80; inp.autocomplete = 'off';
+      inp.className = 'field text-xs py-1';
+      inp.placeholder = `Adicionar meta em ${item.label}…`;
+      inp.setAttribute('aria-label', `Adicionar meta em ${item.label}`);
+      const b = document.createElement('button');
+      b.type = 'submit';
+      b.className = 'btn-ghost shrink-0 border border-zinc-200 dark:border-zinc-800 text-xs py-1 px-2.5';
+      b.textContent = '+';
+      f.onsubmit = (e) => { e.preventDefault(); addMonthGoal(inp.value, item.mk); inp.value = ''; };
+      f.append(inp, b);
+      card.append(f);
+      grid.append(card);
+    }
+    host.append(grid);
+
+    if (monthEntries.length > 6) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn-ghost text-xs';
+      moreBtn.textContent = evoHubShowAllMonths ? 'Mostrar menos' : `Ver todos os ${monthEntries.length} meses`;
+      moreBtn.onclick = () => { evoHubShowAllMonths = !evoHubShowAllMonths; renderEvolutionGoalsHub(); };
+      host.append(moreBtn);
+    }
+  }
+}
+
 function renderEvolutionTab() {
   wireEvoAccordionListeners();
   const panel = $('#view-evolucao');
@@ -9490,6 +10216,7 @@ function renderEvolutionTab() {
   }
 
   renderEvolutionScorecard(scorecard, isWeek, monthRollup);
+  renderEvolutionGoalsHub();
   if (!isWeek && monthRollup) {
     renderMonthlyWeeklyRollup(rec, monthRollup, mName, hints, () => {
       renderEvolutionEditor(rec, hints, false, scorecard, editorMeta);
@@ -9752,6 +10479,45 @@ function renderEvolutionEditor(rec, hints, isWeek, scorecard = null, meta = {}) 
   host.append(grid);
 
   if (isWeek) {
+    const wk = keyOf(evoWeek);
+    const wGoals = rec.goals || [];
+    const boxWG = document.createElement('div');
+    boxWG.className = 'card space-y-3';
+    const wgHead = document.createElement('div');
+    wgHead.className = 'flex flex-wrap items-center justify-between gap-2';
+    const wgTitle = document.createElement('h3');
+    wgTitle.className = 'text-sm font-semibold text-zinc-900 dark:text-zinc-100';
+    wgTitle.textContent = '🎯 Metas da semana';
+    const wgCnt = document.createElement('span');
+    wgCnt.className = 'font-mono text-xs text-zinc-500';
+    const wDone = wGoals.filter((g) => g.done).length;
+    wgCnt.textContent = wGoals.length ? `${wDone}/${wGoals.length} concluídas` : 'sem metas';
+    wgHead.append(wgTitle, wgCnt);
+    const wgUl = document.createElement('ul');
+    wgUl.className = 'space-y-0.5';
+    if (!wGoals.length) wgUl.append(emptyRow('Nenhuma meta registrada nesta semana.'));
+    for (const g of wGoals) {
+      wgUl.append(checkRow(g.title, g.done, () => toggleGoal(g.id, wk), () => removeGoal(g.id, wk), 'goal', {
+        ...(g.late ? { tag: lateLabel(g) } : {}),
+        onRename: (newTitle) => editGoal(g.id, newTitle, wk),
+      }));
+    }
+    const wgForm = document.createElement('form');
+    wgForm.className = 'flex gap-2';
+    const wgInp = document.createElement('input');
+    wgInp.type = 'text'; wgInp.maxLength = 80; wgInp.autocomplete = 'off';
+    wgInp.className = 'field text-xs py-1.5';
+    wgInp.placeholder = `Adicionar meta em ${fmtRange(evoWeek)}…`;
+    wgInp.setAttribute('aria-label', 'Adicionar meta nesta semana');
+    const wgAdd = document.createElement('button');
+    wgAdd.type = 'submit';
+    wgAdd.className = 'btn-ghost shrink-0 border border-zinc-200 dark:border-zinc-800 text-xs py-1.5 px-3';
+    wgAdd.textContent = 'Adicionar';
+    wgForm.onsubmit = (e) => { e.preventDefault(); addGoal(wgInp.value, wk); wgInp.value = ''; };
+    wgForm.append(wgInp, wgAdd);
+    boxWG.append(wgHead, wgUl, wgForm);
+    host.append(boxWG);
+
     const boxFocus = document.createElement('div');
     boxFocus.className = 'card';
     boxFocus.innerHTML = `
@@ -9771,25 +10537,33 @@ function renderEvolutionEditor(rec, hints, isWeek, scorecard = null, meta = {}) 
     boxFocus.append(taFocus);
     host.append(boxFocus);
   } else {
-    // Avaliação 1-5 das metas do mês (se houver)
-    if (rec.goals?.length && meta.mk) {
+    // Metas do mês: visualização, edição, conclusão e avaliação 1-5
+    if (meta.mk) {
+      const mGoals = rec.goals || [];
       const boxMG = document.createElement('div');
       boxMG.className = 'card space-y-3';
       const mgHead = document.createElement('div');
-      mgHead.innerHTML = `
-        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">🎯 Avaliação das metas do mês</h3>
-        <p class="mt-0.5 text-xs text-zinc-500">De 1 a 5: quanto você avançou em cada meta mensal — vale mesmo para as que não foram concluídas.</p>
+      mgHead.className = 'flex flex-wrap items-start justify-between gap-2';
+      const mgLeft = document.createElement('div');
+      mgLeft.innerHTML = `
+        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">🎯 Metas do mês</h3>
+        <p class="mt-0.5 text-xs text-zinc-500">Marque, edite, adicione ou avalie de 1 a 5 quanto avançou em cada meta mensal.</p>
       `;
+      const mgCnt = document.createElement('span');
+      mgCnt.className = 'font-mono text-xs text-zinc-500';
+      const mDone = mGoals.filter((g) => g.done).length;
+      mgCnt.textContent = mGoals.length ? `${mDone}/${mGoals.length} concluídas` : 'sem metas';
+      mgHead.append(mgLeft, mgCnt);
+
       const mgUl = document.createElement('ul');
-      mgUl.className = 'space-y-2';
-      for (const g of rec.goals) {
-        const li = document.createElement('li');
-        li.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-100 px-3 py-2 dark:border-zinc-800';
-        const gt = document.createElement('span');
-        gt.className = 'min-w-0 flex-1 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200';
-        gt.textContent = `${g.done ? '✓ ' : ''}${g.title}`;
+      mgUl.className = 'space-y-1.5';
+      if (!mGoals.length) mgUl.append(emptyRow('Nenhuma meta do mês registrada ainda.'));
+      for (const g of mGoals) {
+        const li = checkRow(g.title, g.done, () => toggleMonthGoal(g.id, meta.mk), () => removeMonthGoal(g.id, meta.mk), 'month', {
+          onRename: (newTitle) => editMonthGoal(g.id, newTitle, meta.mk),
+        });
         const btns = document.createElement('div');
-        btns.className = 'flex gap-1';
+        btns.className = 'flex shrink-0 gap-1 sm:order-none';
         for (let i = 1; i <= 5; i++) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -9797,6 +10571,8 @@ function renderEvolutionEditor(rec, hints, isWeek, scorecard = null, meta = {}) 
             ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
             : 'border-zinc-200 text-zinc-500 hover:border-zinc-400 dark:border-zinc-700');
           b.textContent = String(i);
+          b.title = `Avaliar avanço em ${i}/5`;
+          b.setAttribute('aria-label', `Nota ${i} para ${g.title}`);
           b.setAttribute('aria-pressed', String(g.rating === i));
           b.onclick = () => {
             g.rating = g.rating === i ? null : i;
@@ -9805,13 +10581,29 @@ function renderEvolutionEditor(rec, hints, isWeek, scorecard = null, meta = {}) 
             renderEvolutionEditor(rec, hints, false, scorecard, meta);
             renderMonthReview();
             renderMonthDetail();
+            renderMonth();
           };
           btns.append(b);
         }
-        li.append(gt, btns);
+        li.append(btns);
         mgUl.append(li);
       }
-      boxMG.append(mgHead, mgUl);
+
+      const mgForm = document.createElement('form');
+      mgForm.className = 'flex gap-2 pt-1';
+      const mgInp = document.createElement('input');
+      mgInp.type = 'text'; mgInp.maxLength = 80; mgInp.autocomplete = 'off';
+      mgInp.className = 'field text-xs py-1.5';
+      mgInp.placeholder = `Adicionar meta em ${meta.mName || 'mês'}…`;
+      mgInp.setAttribute('aria-label', 'Adicionar meta deste mês');
+      const mgAdd = document.createElement('button');
+      mgAdd.type = 'submit';
+      mgAdd.className = 'btn-ghost shrink-0 border border-zinc-200 dark:border-zinc-800 text-xs py-1.5 px-3';
+      mgAdd.textContent = 'Adicionar';
+      mgForm.onsubmit = (e) => { e.preventDefault(); addMonthGoal(mgInp.value, meta.mk); mgInp.value = ''; };
+      mgForm.append(mgInp, mgAdd);
+
+      boxMG.append(mgHead, mgUl, mgForm);
       host.append(boxMG);
     }
 
@@ -11536,39 +12328,59 @@ function removeMetric(id) {
   editingMetric = null;
   commit(renderMetrics, renderTasks, renderReview, renderInsights);
 }
-const monthGoals = () => { const mk = monthKey(view.y, view.m); const m = (S.months[mk] ||= { goals: [] }); m.goals ||= []; return m; };
-function toggleMonthGoal(id) {
-  const g = monthGoals().goals.find((x) => x.id === id);
+const monthGoals = (mk = monthKey(view.y, view.m)) => { const m = (S.months[mk] ||= { goals: [] }); m.goals ||= []; return m; };
+const syncAfterGoalChange = () => {
+  renderGoals(); renderMonth(); renderKPIs(); renderStudy(); renderReview(); renderMonthReview();
+  if (currentTab() === 'meses') renderYear();
+  else renderMonthDetail();
+  if (currentTab() === 'evolucao') renderEvolutionTab();
+};
+function toggleMonthGoal(id, mk = monthKey(view.y, view.m)) {
+  const g = monthGoals(mk).goals.find((x) => x.id === id);
   if (g) g.done = !g.done;
-  commit(renderMonth, renderStudy);
+  commit(syncAfterGoalChange);
 }
-function addMonthGoal(title) {
+function addMonthGoal(title, mk = monthKey(view.y, view.m)) {
   title = title.trim();
   if (!title) return;
-  monthGoals().goals.push({ id: uid(), title, done: false });
-  commit(renderMonth);
+  monthGoals(mk).goals.push({ id: uid(), title, done: false });
+  commit(syncAfterGoalChange);
 }
-function removeMonthGoal(id) {
-  const m = monthGoals();
+function editMonthGoal(id, title, mk = monthKey(view.y, view.m)) {
+  title = title.trim();
+  if (!title) return;
+  const g = monthGoals(mk).goals.find((x) => x.id === id);
+  if (g) g.title = title;
+  commit(syncAfterGoalChange);
+}
+function removeMonthGoal(id, mk = monthKey(view.y, view.m)) {
+  const m = monthGoals(mk);
   m.goals = m.goals.filter((x) => x.id !== id);
-  commit(renderMonth, renderStudy);
+  commit(syncAfterGoalChange);
 }
-function toggleGoal(id) {
-  const g = week().goals.find((x) => x.id === id);
+function toggleGoal(id, wk = keyOf(goalWeek)) {
+  const g = week(wk).goals.find((x) => x.id === id);
   if (g) g.done = !g.done;
-  commit(renderGoals, renderMonth, renderStudy, renderReview);
+  commit(syncAfterGoalChange);
 }
-function addGoal(title) {
+function addGoal(title, wk = keyOf(goalWeek)) {
   title = title.trim();
   if (!title) return;
-  week().goals.push({ id: uid(), title, done: false });
-  commit(renderGoals, renderMonth);
+  week(wk).goals.push({ id: uid(), title, done: false });
+  commit(syncAfterGoalChange);
 }
-function removeGoal(id) {
-  const w = week();
+function editGoal(id, title, wk = keyOf(goalWeek)) {
+  title = title.trim();
+  if (!title) return;
+  const g = week(wk).goals.find((x) => x.id === id);
+  if (g) g.title = title;
+  commit(syncAfterGoalChange);
+}
+function removeGoal(id, wk = keyOf(goalWeek)) {
+  const w = week(wk);
   if (w.goals.find((x) => x.id === id)?.from) (w.dropped ||= []).push(id);   // atrasada apagada não volta
   w.goals = w.goals.filter((x) => x.id !== id);
-  commit(renderGoals, renderMonth, renderStudy);
+  commit(syncAfterGoalChange);
 }
 /** Tópicos da justificativa da semana `wk`; converte os motivos antigos (por meta) antes de mexer. */
 function ownWhy(wk) {
@@ -11583,20 +12395,97 @@ function addWeekWhy(wk, text) {
   const w = text && ownWhy(wk);
   if (!w) return;
   w.why.push({ id: uid(), text });
-  commit(renderGoals, renderReview);
+  commit(renderGoals, renderReview, renderMonthDetail);
 }
 function removeWeekWhy(wk, id) {
   const w = ownWhy(wk);
   if (!w) return;
   w.why = w.why.filter((x) => x.id !== id);
-  commit(renderGoals, renderReview);
+  commit(renderGoals, renderReview, renderMonthDetail);
 }
-function copyLastWeekGoals() {
-  const prev = S.weeks[keyOf(addDays(weekStart(new Date()), -7))];
+function copyLastWeekGoals(wk = keyOf(goalWeek)) {
+  const prev = S.weeks[keyOf(addDays(parseKey(wk), -7))];
   if (!prev) return;
-  week().goals = prev.goals.map((g) => ({ id: uid(), title: g.title, done: false }));
-  carryGoals();   // as não cumpridas entre as copiadas ganham o selo de atrasada
-  commit(renderGoals, renderMonth);
+  week(wk).goals = prev.goals.map((g) => ({ id: uid(), title: g.title, done: false }));
+  if (wk === weekKey(new Date())) carryGoals();   // as não cumpridas entre as copiadas ganham o selo de atrasada
+  commit(syncAfterGoalChange);
+}
+function completePendingGoal(kind, periodKey, id, doneLaterWk = null) {
+  const list = kind === 'week' ? S.weeks[periodKey]?.goals : S.months[periodKey]?.goals;
+  const g = list?.find((x) => x.id === id);
+  if (!g) return;
+  if (g.lateK || doneLaterWk) {
+    delete g.lateK;
+    if (doneLaterWk && S.weeks[doneLaterWk]?.goals) {
+      const carried = S.weeks[doneLaterWk].goals.find((x) => x.id === id && x.from);
+      if (carried) carried.done = false;
+    }
+  } else {
+    g.lateK = todayKey();
+    delete g.dropK;
+    delete g.movedK;
+    delete g.movedTo;
+    if (kind === 'week') {
+      const curW = S.weeks[weekKey(new Date())];
+      const carried = curW?.goals?.find((x) => x.id === id && x.from && !x.done);
+      if (carried) carried.done = true;
+    }
+  }
+  commit(syncAfterGoalChange);
+}
+function dropPendingGoal(kind, periodKey, id) {
+  const list = kind === 'week' ? S.weeks[periodKey]?.goals : S.months[periodKey]?.goals;
+  const g = list?.find((x) => x.id === id);
+  if (!g) return;
+  if (g.dropK) {
+    delete g.dropK;
+    if (kind === 'week') {
+      const curW = S.weeks[weekKey(new Date())];
+      if (curW?.dropped) curW.dropped = curW.dropped.filter((x) => x !== id);
+    }
+  } else {
+    g.dropK = todayKey();
+    delete g.lateK;
+    delete g.movedK;
+    delete g.movedTo;
+    if (kind === 'week') {
+      const curW = S.weeks[weekKey(new Date())];
+      if (curW?.goals?.some((x) => x.id === id && x.from && !x.done)) {
+        curW.goals = curW.goals.filter((x) => !(x.id === id && x.from && !x.done));
+        curW.dropped = [...new Set([...(curW.dropped || []), id])];
+      }
+    }
+  }
+  commit(syncAfterGoalChange);
+}
+function movePendingGoalToCurrent(kind, periodKey, id) {
+  const list = kind === 'week' ? S.weeks[periodKey]?.goals : S.months[periodKey]?.goals;
+  const g = list?.find((x) => x.id === id);
+  if (!g) return;
+  if (g.movedK) {
+    delete g.movedK;
+    delete g.movedTo;
+  } else {
+    if (kind === 'week') {
+      const curWk = weekKey(new Date()), tw = week(curWk);
+      const exists = tw.goals.some((x) => x.id === id || x.title.trim().toLowerCase() === g.title.trim().toLowerCase());
+      if (!exists) tw.goals.push({ id: uid(), title: g.title, done: false });
+      g.movedTo = curWk;
+      if (tw.goals.some((x) => x.id === id && x.from && !x.done)) {
+        tw.goals = tw.goals.filter((x) => !(x.id === id && x.from && !x.done));
+        tw.dropped = [...new Set([...(tw.dropped || []), id])];
+      }
+    } else {
+      const n = new Date(), curMk = monthKey(n.getFullYear(), n.getMonth()), tm = monthGoals(curMk);
+      const exists = tm.goals.some((x) => x.id === id || x.title.trim().toLowerCase() === g.title.trim().toLowerCase());
+      if (!exists) tm.goals.push({ id: uid(), title: g.title, done: false });
+      g.movedTo = curMk;
+    }
+    g.movedK = todayKey();
+    delete g.dropK;
+    delete g.lateK;
+  }
+  commit(syncAfterGoalChange);
 }
 function setEnergy(i) {
   const d = wday();
@@ -11731,11 +12620,20 @@ $('#task-form').onsubmit = (e) => {
 
 $('#goal-form').onsubmit = (e) => {
   e.preventDefault();
-  addGoal($('#goal-input').value);
+  addGoal($('#goal-input').value, keyOf(goalWeek));
   $('#goal-input').value = '';
 };
-$('#copy-goals').onclick = copyLastWeekGoals;
-$('#goal-why-form').onsubmit = (e) => { e.preventDefault(); addWeekWhy(lateFrom(), $('#goal-why-input').value); $('#goal-why-input').value = ''; $('#goal-why-input').focus(); };
+$('#goal-prev').onclick = () => { goalWeek = addDays(goalWeek, -7); renderGoals(); };
+$('#goal-next').onclick = () => { goalWeek = addDays(goalWeek, 7); renderGoals(); };
+$('#goal-today').onclick = () => { goalWeek = weekStart(new Date()); renderGoals(); };
+$('#copy-goals').onclick = () => copyLastWeekGoals(keyOf(goalWeek));
+$('#goal-why-form').onsubmit = (e) => {
+  e.preventDefault();
+  const wk = e.currentTarget.dataset.wk || lateFrom();
+  if (wk) addWeekWhy(wk, $('#goal-why-input').value);
+  $('#goal-why-input').value = '';
+  $('#goal-why-input').focus();
+};
 $('#rv-why-form').onsubmit = (e) => { e.preventDefault(); addWeekWhy(e.currentTarget.dataset.wk, $('#rv-why-input').value); $('#rv-why-input').value = ''; $('#rv-why-input').focus(); };
 
 $('#month-prev').onclick = () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderMonth(); };
@@ -11762,7 +12660,7 @@ $('#sg-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.tar
 // Revisão da semana
 $('#review-open').onclick = () => {
   evoMode = 'semana';
-  evoWeek = weekStart(new Date());
+  evoWeek = new Date(goalWeek);
   setTab('evolucao');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
@@ -11804,7 +12702,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !documen
 // Cards recolhíveis: ▾ no título; o que fica recolhido é lembrado neste aparelho
 const COLLAPSIBLE = { improve: '#improve-list', tasks: '#task-list', pending: '#pending-list', study: '#study-today', goals: '#goal-list',
   heat: '#heatmap', sleep: '#sleep-input', checkin: '#checkin', metrics: '#metric-list', projects: '#project-list',
-  money: '#exp-stats', insights: '#insight-list', month: '#month-card', evotoday: '#evo-today-body', evocharts: '#evo-chart-host', travel: '#travel-stats' };
+  money: '#exp-stats', insights: '#insight-list', month: '#month-card', evotoday: '#evo-today-body', evogoalshub: '#evo-goals-hub-body', evocharts: '#evo-chart-host', travel: '#travel-stats' };
 let collapsed = new Set((() => { try { return JSON.parse(localStorage.getItem('evolution-collapsed')) || []; } catch (e) { return []; } })());
 for (const [key, sel] of Object.entries(COLLAPSIBLE)) {
   const sec = $(sel)?.closest('section');
